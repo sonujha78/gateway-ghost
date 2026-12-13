@@ -15,6 +15,8 @@ data:
     default_pool_size = 12
     max_client_conn = 500
     max_prepared_statements = 200
+    query_wait_timeout = 0.5
+    server_login_retry = 1
 ---
 apiVersion: apps/v1
 kind: Deployment

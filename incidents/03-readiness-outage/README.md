@@ -26,3 +26,20 @@ The 5xx alert still fires, which is correct because the database is really down.
 1. All pods unready at once: look for a shared dependency in the readiness probe.
 2. Check the database: `kubectl -n gg get statefulset postgres`
 3. Check panic routing: envoy_cluster_lb_healthy_panic
+
+## Regression found later
+After adding the 1s route timeout (incident 4) and PgBouncer (incident 5), the same outage
+returned 504 again, because the app waited longer for the database than the gateway did.
+
+Fix (timeout budget: inner layers give up before the gateway):
+- app pool timeout 0.5s
+- PgBouncer query_wait_timeout 0.5s and server_login_retry 1s
+
+Result: 503 in about 0.5s during the outage. After the database returned, requests
+were stable again in about 17s (about 50s and flapping before server_login_retry).
+The remaining delay was not investigated.
+
+Also found: the PgBouncer ConfigMap had been changed with kubectl patch, which made
+helm upgrade fail. The live and Git versions were compared before forcing the upgrade.
+
+Lesson: re-run old incident tests after every new change.

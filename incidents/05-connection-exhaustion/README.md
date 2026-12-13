@@ -13,7 +13,7 @@ Each pod kept a fixed pool of 10 connections. 8 x 10 = 80, above max_connections
 Scaled back to 3 replicas.
 
 ## Fix
-PgBouncer (2 replicas, transaction mode, default_pool_size 20) between the app and PostgreSQL.
+PgBouncer (2 replicas, transaction mode, default_pool_size 12) between the app and PostgreSQL.
 
 ## Result
 8 of 8 pods ready with no restarts, 3 database connections when checked after scaling.
