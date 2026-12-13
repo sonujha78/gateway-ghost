@@ -1,0 +1,4 @@
+postgres:
+  image: postgres:17-alpine
+  maxConnections: 50
+  storage: 1Gi
