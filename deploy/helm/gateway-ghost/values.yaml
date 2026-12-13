@@ -4,6 +4,6 @@ postgres:
   storage: 1Gi
 
 api:
-  image: orders-api:0.1.1
+  image: orders-api:0.1.2
   replicas: 3
   dbPoolSize: 5
