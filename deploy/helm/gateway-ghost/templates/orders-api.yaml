@@ -15,6 +15,8 @@ metadata:
   name: orders-api
 spec:
   replicas: {{ .Values.api.replicas }}
+  strategy:
+    rollingUpdate: {maxSurge: 1, maxUnavailable: 0}
   selector:
     matchLabels:
       app: orders-api
@@ -23,9 +25,13 @@ spec:
       labels:
         app: orders-api
     spec:
+      terminationGracePeriodSeconds: 30
       containers:
         - name: orders-api
           image: {{ .Values.api.image }}
+          lifecycle:
+            preStop:
+              sleep: {seconds: 5}
           ports:
             - containerPort: 8000
           env:
@@ -48,3 +54,13 @@ spec:
           securityContext:
             runAsNonRoot: true
             allowPrivilegeEscalation: false
+---
+apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: orders-api
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: orders-api

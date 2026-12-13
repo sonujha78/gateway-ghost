@@ -1,4 +1,5 @@
 import os
+import time
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -64,3 +65,10 @@ def list_orders(customer_id: int):
             (customer_id,),
         ).fetchall()
     return [{"id": r[0], "amount": float(r[1])} for r in rows]
+
+
+@app.get("/reports")
+def report():
+    # stands in for a slow export or payment call
+    time.sleep(3)
+    return {"status": "done"}
