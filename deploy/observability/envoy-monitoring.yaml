@@ -1,0 +1,41 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: envoy-proxy
+  namespace: monitoring
+spec:
+  namespaceSelector:
+    matchNames: [envoy-gateway-system]
+  selector:
+    matchLabels:
+      gateway.envoyproxy.io/owning-gateway-name: gg-gateway
+  podMetricsEndpoints:
+    - port: metrics
+      path: /stats/prometheus
+      interval: 15s
+---
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: gateway-alerts
+  namespace: monitoring
+spec:
+  groups:
+    - name: gateway
+      rules:
+        - alert: GatewayHigh5xxRatio
+          expr: |
+            sum(rate(envoy_http_downstream_rq_xx{envoy_response_code_class="5",envoy_http_conn_manager_prefix=~"http-.*"}[1m]))
+            /
+            sum(rate(envoy_http_downstream_rq_xx{envoy_http_conn_manager_prefix=~"http-.*"}[1m])) > 0.01
+          for: 1m
+          labels: {severity: critical}
+          annotations:
+            summary: More than 1% of requests at the gateway are failing with 5xx
+        - alert: GatewayHighLatencyP95
+          expr: |
+            histogram_quantile(0.95, sum by (le) (rate(envoy_http_downstream_rq_time_bucket{envoy_http_conn_manager_prefix=~"http-.*"}[1m]))) > 500
+          for: 1m
+          labels: {severity: warning}
+          annotations:
+            summary: Gateway p95 latency is above 500 ms
