@@ -2,7 +2,9 @@ import os
 import time
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+import psycopg
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
 
@@ -11,6 +13,8 @@ pool = ConnectionPool(
     min_size=1,
     max_size=int(os.getenv("DB_POOL_SIZE", "5")),
     open=False,
+    timeout=2,
+    check=ConnectionPool.check_connection,
 )
 
 
@@ -32,6 +36,11 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="orders-api", lifespan=lifespan)
 
 
+@app.exception_handler(psycopg.OperationalError)
+def database_down(request, exc):
+    return JSONResponse(status_code=503, content={"detail": "database unavailable"})
+
+
 class Order(BaseModel):
     customer_id: int
     amount: float
@@ -44,6 +53,13 @@ def healthz():
 
 @app.get("/readyz")
 def readyz():
+    # READY_CHECK_DB=true reproduces incident 3
+    if os.getenv("READY_CHECK_DB") == "true":
+        try:
+            with pool.connection(timeout=1) as conn:
+                conn.execute("SELECT 1")
+        except Exception:
+            raise HTTPException(503, "database unavailable")
     return {"status": "ready"}
 
 

@@ -40,6 +40,8 @@ spec:
                 secretKeyRef:
                   name: db-credentials
                   key: DATABASE_URL
+            - name: READY_CHECK_DB
+              value: "{{ .Values.api.readyCheckDb }}"
             - name: DB_POOL_SIZE
               value: "{{ .Values.api.dbPoolSize }}"
           readinessProbe:
