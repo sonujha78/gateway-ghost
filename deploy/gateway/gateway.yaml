@@ -51,6 +51,12 @@ spec:
   parentRefs:
     - name: gg-gateway
   rules:
+    - matches:
+        - path: {type: PathPrefix, value: /orders}
+      timeouts: {request: 1s}
+      backendRefs:
+        - name: orders-api
+          port: 8000
     - backendRefs:
         - name: orders-api
           port: 8000
