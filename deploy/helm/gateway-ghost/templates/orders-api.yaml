@@ -42,6 +42,8 @@ spec:
                   key: DATABASE_URL
             - name: READY_CHECK_DB
               value: "{{ .Values.api.readyCheckDb }}"
+            - {name: OTEL_SERVICE_NAME, value: orders-api}
+            - {name: OTEL_EXPORTER_OTLP_ENDPOINT, value: "http://tempo.monitoring:4318"}
             - name: DB_POOL_SIZE
               value: "{{ .Values.api.dbPoolSize }}"
           readinessProbe:

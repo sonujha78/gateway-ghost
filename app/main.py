@@ -7,6 +7,7 @@ from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 from psycopg_pool import ConnectionPool
 from pydantic import BaseModel
+import tracing
 
 pool = ConnectionPool(
     os.environ["DATABASE_URL"],
@@ -88,3 +89,6 @@ def report():
     # stands in for a slow export or payment call
     time.sleep(3)
     return {"status": "done"}
+
+
+tracing.setup(app)
