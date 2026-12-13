@@ -11,7 +11,7 @@ import tracing
 
 pool = ConnectionPool(
     os.environ["DATABASE_URL"],
-    min_size=1,
+    min_size=int(os.getenv("DB_POOL_MIN", "1")),
     max_size=int(os.getenv("DB_POOL_SIZE", "5")),
     open=False,
     timeout=2,
